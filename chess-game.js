@@ -464,10 +464,71 @@
     history.push(notation);
   }
 
+  function celebrate(castleSide) {
+    const longCastle = castleSide === 'queen';
+    const message = longCastle ? 'LANG ROKADE — PARTY! 🎉' : 'KORT ROKADE! 🎆';
+    const announcement = longCastle ? 'Lang rokade! Party-effekter!' : 'Kort rokade! Fyrværkeri!';
+    const colors = ['#ffd166', '#ff6b6b', '#68d391', '#63b3ed', '#c084fc', '#fffdf7'];
+    const layer = document.createElement('div');
+    layer.className = 'celebration';
+    layer.dataset.effect = longCastle ? 'long-castle' : 'short-castle';
+    layer.setAttribute('aria-hidden', 'true');
+
+    const burstCount = longCastle ? 4 : 2;
+    for (let burstIndex = 0; burstIndex < burstCount; burstIndex++) {
+      const centerX = 15 + Math.random() * 70;
+      const centerY = 18 + Math.random() * 42;
+      const sparkCount = longCastle ? 22 : 18;
+      for (let sparkIndex = 0; sparkIndex < sparkCount; sparkIndex++) {
+        const angle = (Math.PI * 2 * sparkIndex) / sparkCount + Math.random() * .12;
+        const distance = 55 + Math.random() * (longCastle ? 105 : 85);
+        const spark = document.createElement('span');
+        spark.className = 'firework-spark';
+        spark.style.left = `${centerX}%`;
+        spark.style.top = `${centerY}%`;
+        spark.style.setProperty('--dx', `${Math.cos(angle) * distance}px`);
+        spark.style.setProperty('--dy', `${Math.sin(angle) * distance}px`);
+        spark.style.setProperty('--spark-color', colors[Math.floor(Math.random() * colors.length)]);
+        spark.style.setProperty('--delay', `${burstIndex * .14}s`);
+        layer.appendChild(spark);
+      }
+    }
+
+    if (longCastle) {
+      for (let index = 0; index < 90; index++) {
+        const confetti = document.createElement('span');
+        confetti.className = 'party-confetti';
+        confetti.style.left = `${Math.random() * 100}%`;
+        confetti.style.setProperty('--piece-width', `${5 + Math.random() * 8}px`);
+        confetti.style.setProperty('--piece-height', `${8 + Math.random() * 12}px`);
+        confetti.style.setProperty('--piece-color', colors[Math.floor(Math.random() * colors.length)]);
+        confetti.style.setProperty('--piece-radius', Math.random() > .65 ? '50%' : '1px');
+        confetti.style.setProperty('--drift', `${Math.random() * 180 - 90}px`);
+        confetti.style.setProperty('--spin', `${Math.random() * 900 - 450}deg`);
+        confetti.style.setProperty('--duration', `${2.5 + Math.random() * 2}s`);
+        confetti.style.setProperty('--delay', `${Math.random() * .8}s`);
+        layer.appendChild(confetti);
+      }
+      const banner = document.createElement('div');
+      banner.className = 'party-banner';
+      banner.textContent = message;
+      layer.appendChild(banner);
+    }
+
+    document.body.appendChild(layer);
+    const liveMessage = document.getElementById('celebrationAnnouncement');
+    liveMessage.textContent = announcement;
+    window.setTimeout(() => {
+      layer.remove();
+      if (liveMessage.textContent === announcement) liveMessage.textContent = '';
+    }, longCastle ? 5200 : 2100);
+  }
+
   function playMove(move) {
     recordMove(move);
     state = applyMove(cloneState(state), move);
     snapshots.push(cloneState(state));
+    if (move.castle) celebrate(move.castle);
     selected = null;
     selectedMoves = [];
     renderHistory();

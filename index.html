@@ -280,6 +280,73 @@
     .move-number { color: #888d87; }
     .move-empty { color: #888d87; font-size: 13px; }
     .hidden { display: none !important; }
+    .visually-hidden {
+      position: absolute;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .celebration {
+      position: fixed;
+      z-index: 100;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .firework-spark {
+      position: absolute;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--spark-color);
+      box-shadow: 0 0 12px 3px var(--spark-color);
+      animation: firework-burst 1.25s cubic-bezier(.12,.7,.35,1) var(--delay, 0s) both;
+    }
+    .party-confetti {
+      position: absolute;
+      top: -24px;
+      width: var(--piece-width);
+      height: var(--piece-height);
+      background: var(--piece-color);
+      border-radius: var(--piece-radius, 1px);
+      animation: confetti-fall var(--duration) linear var(--delay) both;
+    }
+    .party-banner {
+      position: absolute;
+      top: 16%;
+      left: 50%;
+      padding: 16px 25px;
+      border: 2px solid rgba(255,255,255,.8);
+      border-radius: 999px;
+      background: var(--green-dark);
+      color: white;
+      box-shadow: 0 12px 38px rgba(0,0,0,.24);
+      font: 700 clamp(19px, 5vw, 30px) "Playfair Display", serif;
+      white-space: nowrap;
+      transform: translateX(-50%);
+      animation: party-pop 2.8s ease both;
+    }
+    @keyframes firework-burst {
+      0% { transform: translate(-50%, -50%) scale(.35); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0); opacity: 0; }
+    }
+    @keyframes confetti-fall {
+      0% { transform: translate3d(0, -8vh, 0) rotate(0); opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translate3d(var(--drift), 110vh, 0) rotate(var(--spin)); opacity: 0; }
+    }
+    @keyframes party-pop {
+      0% { transform: translate(-50%, -10px) scale(.6); opacity: 0; }
+      12%, 78% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -8px) scale(.95); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .firework-spark, .party-confetti { display: none; }
+      .party-banner { animation: none; }
+    }
 
     .ticker {
       border-top: 1px solid var(--line);
@@ -606,6 +673,7 @@
     </section>
   </main>
 
+  <p class="visually-hidden" id="celebrationAnnouncement" aria-live="polite"></p>
   <footer><div class="shell"><span>© 2026 Skakspillet</span><span>Spil. Lær. Nyt.</span></div></footer>
 
   <script>
