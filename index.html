@@ -75,6 +75,7 @@
       border: 1px solid var(--ink);
       border-radius: 999px;
     }
+    .play-button { background: var(--green); color: white; border-color: var(--green); }
 
     .hero {
       min-height: 470px;
@@ -176,6 +177,109 @@
     .piece { position: relative; z-index: 2; filter: drop-shadow(0 3px 1px rgba(0,0,0,.16)); }
     .piece.white { color: #fffdf7; text-shadow: 0 1px 0 #b6b1a4, 0 0 1px #6d7169; }
     .piece.black { color: #25382f; }
+
+    .play-section { padding: 76px 0 84px; background: #e9e5d9; }
+    .play-heading { max-width: 700px; margin-bottom: 32px; }
+    .play-heading .section-title { margin-bottom: 10px; }
+    .play-heading > p:last-child { color: #69716b; line-height: 1.6; }
+    .game-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 620px) minmax(250px, 1fr);
+      align-items: start;
+      gap: 30px;
+    }
+    .game-board-wrap {
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--paper);
+      box-shadow: 0 12px 32px rgba(43,55,48,.09);
+    }
+    .game-board {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      aspect-ratio: 1;
+      overflow: hidden;
+      border-radius: 4px;
+    }
+    .game-square {
+      position: relative;
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1;
+      padding: 0;
+      border: 0;
+      color: var(--ink);
+      font: clamp(30px, 6vw, 66px)/1 Georgia, serif;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .game-square.light { background: var(--board-light); }
+    .game-square.dark { background: var(--board-dark); }
+    .game-square:focus-visible { z-index: 2; outline: 3px solid var(--gold); outline-offset: -3px; }
+    .game-square.selected { background: #c9d880; }
+    .game-square.last-move { box-shadow: inset 0 0 0 100px rgba(219,192,87,.3); }
+    .game-square.legal::after {
+      content: "";
+      position: absolute;
+      width: 22%; height: 22%;
+      border-radius: 50%;
+      background: rgba(32,62,50,.38);
+    }
+    .game-square.legal.capture::after {
+      width: 82%; height: 82%;
+      border: 5px solid rgba(32,62,50,.38);
+      background: transparent;
+    }
+    .game-square.in-check { background: #d78370; }
+    .game-piece.white { color: #fffdf7; text-shadow: 0 1px 0 #928f85, 0 0 2px #4c554f; }
+    .game-piece.black { color: #25382f; }
+    .game-sidebar { display: grid; gap: 16px; }
+    .game-panel {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+    }
+    .game-panel h3 { margin: 0 0 14px; font-size: 21px; }
+    .mode-switch, .color-switch, .game-actions { display: flex; gap: 8px; }
+    .game-control {
+      min-height: 42px;
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink);
+      font: 600 13px "DM Sans", sans-serif;
+      cursor: pointer;
+    }
+    .game-control.active { border-color: var(--green); background: var(--green); color: white; }
+    .game-control:hover { border-color: var(--green); }
+    .game-control:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+    .game-status {
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+    }
+    .status-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--green); }
+    .status-dot.thinking { background: var(--gold); animation: pulse 1s infinite alternate; }
+    .status-dot.finished { background: #a45b4d; }
+    @keyframes pulse { to { opacity: .35; } }
+    .game-hint { margin: 0; color: #747a76; font-size: 13px; line-height: 1.5; }
+    .game-actions { margin-top: 14px; }
+    .move-list {
+      max-height: 220px;
+      overflow: auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px 12px;
+      font-size: 13px;
+    }
+    .move-row { display: flex; justify-content: space-between; gap: 8px; padding: 4px 2px; }
+    .move-number { color: #888d87; }
+    .move-empty { color: #888d87; font-size: 13px; }
+    .hidden { display: none !important; }
 
     .ticker {
       border-top: 1px solid var(--line);
@@ -346,16 +450,27 @@
       .stat:last-child { border-bottom: 0; }
       .lessons { grid-template-columns: 1fr; gap: 26px; }
       .lesson-filter { display: grid; grid-template-columns: repeat(3, 1fr); }
+      .game-layout { grid-template-columns: 1fr; }
+      .game-sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .game-panel.moves-panel { grid-column: 1 / -1; }
       .castling .shell { grid-template-columns: 1fr; gap: 20px; padding: 50px 0; }
     }
     @media (max-width: 620px) {
       header { height: 68px; }
       .nav-button { display: none; }
+      .nav-button.play-button { display: inline-flex; align-items: center; }
       h1 { font-size: 48px; letter-spacing: -2px; }
       .hero { gap: 34px; }
       .lesson-filter { grid-template-columns: 1fr; }
       .lesson-grid { grid-template-columns: 1fr; }
       .card { min-height: 210px; }
+      .play-section { padding: 56px 0; }
+      .game-board-wrap { padding: 7px; }
+      .board-wrap::before { right: -8px; }
+      .game-sidebar { grid-template-columns: 1fr; }
+      .game-panel.moves-panel { grid-column: auto; }
+      .game-panel { padding: 16px; }
+      .game-control { padding: 0 10px; font-size: 12px; }
       .castling h2 { font-size: 40px; }
     }
   </style>
@@ -365,9 +480,10 @@
     <div class="shell">
       <a class="brand" href="#"><span class="brand-mark">♞</span> Skakspillet</a>
       <nav>
+        <a href="#spil">Spil skak</a>
         <a href="#lektioner">Lektioner</a>
         <a href="#rokade">Rokade</a>
-        <a class="nav-button" href="#lektioner">Start træning</a>
+        <a class="nav-button play-button" href="#spil">Start spil</a>
       </nav>
     </div>
   </header>
@@ -378,11 +494,55 @@
         <p class="eyebrow">Bliv stærkere på 10 minutter</p>
         <h1>Gør dit næste <em>træk</em> dit bedste.</h1>
         <p>Lær skak gennem små, klare lektioner — fra din første åbning til den sidste sikre rokade.</p>
-        <a class="primary" href="#lektioner">Se dagens lektion <span>→</span></a>
+        <a class="primary" href="#spil">Spil et parti <span>→</span></a>
       </div>
 
       <div class="board-wrap" aria-label="Skakbræt">
         <div class="board" id="board"></div>
+      </div>
+    </section>
+
+    <section class="play-section" id="spil">
+      <div class="shell">
+        <div class="play-heading">
+          <p class="eyebrow">Spil nu</p>
+          <h2 class="section-title">Din tur ved brættet.</h2>
+          <p>Vælg en modstander, og tryk på en brik og derefter feltet, den skal flytte til.</p>
+        </div>
+        <div class="game-layout">
+          <div class="game-board-wrap">
+            <div class="game-board" id="gameBoard" role="grid" aria-label="Skakbræt"></div>
+          </div>
+          <aside class="game-sidebar">
+            <div class="game-panel">
+              <h3>Spilleform</h3>
+              <div class="mode-switch" role="group" aria-label="Vælg spilleform">
+                <button class="game-control active" type="button" data-mode="local" aria-pressed="true">To spillere</button>
+                <button class="game-control" type="button" data-mode="computer" aria-pressed="false">Mod computeren</button>
+              </div>
+              <div class="color-panel hidden" id="colorPanel">
+                <h3 style="margin-top:20px">Du spiller som</h3>
+                <div class="color-switch" role="group" aria-label="Vælg farve">
+                  <button class="game-control active" type="button" data-color="w" aria-pressed="true">Hvid</button>
+                  <button class="game-control" type="button" data-color="b" aria-pressed="false">Sort</button>
+                </div>
+              </div>
+              <div class="game-status" aria-live="polite">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="gameStatus">Hvids tur</span>
+              </div>
+              <p class="game-hint" id="gameHint">Klik på en brik, og vælg derefter et af de markerede felter.</p>
+              <div class="game-actions">
+                <button class="game-control" type="button" id="undoMove">Fortryd</button>
+                <button class="game-control" type="button" id="newGame">Nyt parti</button>
+              </div>
+            </div>
+            <div class="game-panel moves-panel">
+              <h3>Trækhistorik</h3>
+              <div class="move-list" id="moveList" aria-live="polite"><span class="move-empty">Trækkene vises her.</span></div>
+            </div>
+          </aside>
+        </div>
       </div>
     </section>
 
@@ -502,5 +662,6 @@
       });
     });
   </script>
+  <script src="chess-game.js"></script>
 </body>
 </html>
