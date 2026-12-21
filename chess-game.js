@@ -352,6 +352,8 @@
   const statusElement = document.getElementById('gameStatus');
   const statusDot = document.getElementById('statusDot');
   const hintElement = document.getElementById('gameHint');
+  const gameCelebrationElement = document.getElementById('gameCelebration');
+  const celebrationAnnouncementElement = document.getElementById('celebrationAnnouncement');
   const moveListElement = document.getElementById('moveList');
   const colorPanel = document.getElementById('colorPanel');
   const undoButton = document.getElementById('undoMove');
@@ -363,6 +365,9 @@
   let history = [];
   let snapshots = [];
   let thinking = false;
+  let celebrationTimeout = null;
+  let celebrationOverlayTimeout = null;
+  let activeCelebrationLayer = null;
 
   function repetitions() {
     const key = positionKey(state);
@@ -469,6 +474,8 @@
     const message = longCastle ? 'LANG ROKADE — PARTY! 🎉' : 'KORT ROKADE! 🎆';
     const announcement = longCastle ? 'Lang rokade! Party-effekter!' : 'Kort rokade! Fyrværkeri!';
     const colors = ['#ffd166', '#ff6b6b', '#68d391', '#63b3ed', '#c084fc', '#fffdf7'];
+    window.clearTimeout(celebrationOverlayTimeout);
+    if (activeCelebrationLayer) activeCelebrationLayer.remove();
     const layer = document.createElement('div');
     layer.className = 'celebration';
     layer.dataset.effect = longCastle ? 'long-castle' : 'short-castle';
@@ -509,19 +516,32 @@
         confetti.style.setProperty('--delay', `${Math.random() * .8}s`);
         layer.appendChild(confetti);
       }
-      const banner = document.createElement('div');
-      banner.className = 'party-banner';
-      banner.textContent = message;
-      layer.appendChild(banner);
     }
 
+    const banner = document.createElement('div');
+    banner.className = `celebration-banner ${longCastle ? 'party-banner' : 'firework-banner'}`;
+    banner.textContent = message;
+    layer.appendChild(banner);
+
     document.body.appendChild(layer);
-    const liveMessage = document.getElementById('celebrationAnnouncement');
-    liveMessage.textContent = announcement;
-    window.setTimeout(() => {
+    activeCelebrationLayer = layer;
+    celebrationAnnouncementElement.textContent = announcement;
+    gameCelebrationElement.textContent = message;
+    gameCelebrationElement.classList.remove('hidden');
+    gameCelebrationElement.classList.toggle('party', longCastle);
+    window.clearTimeout(celebrationTimeout);
+    celebrationTimeout = window.setTimeout(() => {
+      if (gameCelebrationElement.textContent === message) {
+        gameCelebrationElement.textContent = '';
+        gameCelebrationElement.classList.add('hidden');
+        gameCelebrationElement.classList.remove('party');
+      }
+    }, 10000);
+    celebrationOverlayTimeout = window.setTimeout(() => {
       layer.remove();
-      if (liveMessage.textContent === announcement) liveMessage.textContent = '';
-    }, longCastle ? 5200 : 2100);
+      if (activeCelebrationLayer === layer) activeCelebrationLayer = null;
+      if (celebrationAnnouncementElement.textContent === announcement) celebrationAnnouncementElement.textContent = '';
+    }, longCastle ? 9000 : 7600);
   }
 
   function playMove(move) {
@@ -575,6 +595,14 @@
   }
 
   function startNewGame() {
+    window.clearTimeout(celebrationTimeout);
+    window.clearTimeout(celebrationOverlayTimeout);
+    if (activeCelebrationLayer) activeCelebrationLayer.remove();
+    activeCelebrationLayer = null;
+    celebrationAnnouncementElement.textContent = '';
+    gameCelebrationElement.textContent = '';
+    gameCelebrationElement.classList.add('hidden');
+    gameCelebrationElement.classList.remove('party');
     state = initialState();
     selected = null;
     selectedMoves = [];

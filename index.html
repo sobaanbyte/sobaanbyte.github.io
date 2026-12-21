@@ -267,6 +267,19 @@
     .status-dot.finished { background: #a45b4d; }
     @keyframes pulse { to { opacity: .35; } }
     .game-hint { margin: 0; color: #747a76; font-size: 13px; line-height: 1.5; }
+    .game-celebration {
+      margin: 12px 0 0;
+      padding: 11px 13px;
+      border-radius: 9px;
+      background: #fff0cf;
+      color: #704015;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .game-celebration.party {
+      background: #eee2ff;
+      color: #4d3178;
+    }
     .game-actions { margin-top: 14px; }
     .move-list {
       max-height: 220px;
@@ -314,7 +327,7 @@
       border-radius: var(--piece-radius, 1px);
       animation: confetti-fall var(--duration) linear var(--delay) both;
     }
-    .party-banner {
+    .celebration-banner {
       position: absolute;
       top: 16%;
       left: 50%;
@@ -327,7 +340,14 @@
       font: 700 clamp(19px, 5vw, 30px) "Playfair Display", serif;
       white-space: nowrap;
       transform: translateX(-50%);
-      animation: party-pop 2.8s ease both;
+    }
+    .firework-banner {
+      background: #724119;
+      animation: party-pop 6.5s ease both;
+    }
+    .party-banner {
+      background: var(--green-dark);
+      animation: party-pop 7.2s ease both;
     }
     @keyframes firework-burst {
       0% { transform: translate(-50%, -50%) scale(.35); opacity: 1; }
@@ -345,7 +365,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .firework-spark, .party-confetti { display: none; }
-      .party-banner { animation: none; }
+      .celebration-banner { animation: none; }
     }
 
     .ticker {
@@ -599,6 +619,8 @@
                 <span id="gameStatus">Hvids tur</span>
               </div>
               <p class="game-hint" id="gameHint">Klik på en brik, og vælg derefter et af de markerede felter.</p>
+              <p class="game-hint">Rokade: når vejen er fri, vælg kongen og flyt den to felter mod tårnet.</p>
+              <p class="game-celebration hidden" id="gameCelebration" aria-live="polite"></p>
               <div class="game-actions">
                 <button class="game-control" type="button" id="undoMove">Fortryd</button>
                 <button class="game-control" type="button" id="newGame">Nyt parti</button>
