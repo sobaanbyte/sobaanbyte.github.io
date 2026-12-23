@@ -189,8 +189,6 @@
       gap: 30px;
     }
     .game-board-wrap {
-      --board-inset: 12px;
-      position: relative;
       padding: 12px;
       border-radius: 14px;
       background: var(--paper);
@@ -202,31 +200,6 @@
       aspect-ratio: 1;
       overflow: hidden;
       border-radius: 4px;
-      touch-action: none;
-    }
-    .annotation-layer {
-      position: absolute;
-      z-index: 4;
-      inset: var(--board-inset);
-      width: calc(100% - var(--board-inset) * 2);
-      height: calc(100% - var(--board-inset) * 2);
-      overflow: visible;
-      pointer-events: none;
-    }
-    .board-annotation {
-      fill: none;
-      stroke: rgba(36, 115, 70, .82);
-      stroke-width: 7;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      filter: drop-shadow(0 1px 1px rgba(0,0,0,.25));
-      vector-effect: non-scaling-stroke;
-    }
-    .board-annotation.preview { stroke-dasharray: 10 8; opacity: .72; }
-    .annotation-arrowhead { fill: rgba(36, 115, 70, .9); }
-    .board-circle { fill: rgba(36, 115, 70, .12); stroke: rgba(36, 115, 70, .82); stroke-width: 6; }
-    .board-circle.preview { stroke-dasharray: 8 6; opacity: .72; }
-    .annotation-help { margin: 0; color: #747a76; font-size: 12px; line-height: 1.5; }
     }
     .game-square {
       position: relative;
@@ -616,7 +589,6 @@
       .card { min-height: 210px; }
       .play-section { padding: 56px 0; }
       .game-board-wrap { padding: 7px; }
-      .game-board-wrap { --board-inset: 7px; }
       .board-wrap::before { right: -8px; }
       .game-sidebar { grid-template-columns: 1fr; }
       .game-panel.moves-panel { grid-column: auto; }
@@ -663,7 +635,6 @@
         <div class="game-layout">
           <div class="game-board-wrap">
             <div class="game-board" id="gameBoard" role="grid" aria-label="Skakbræt"></div>
-            <svg class="annotation-layer" id="annotationLayer" aria-hidden="true"></svg>
           </div>
           <aside class="game-sidebar">
             <div class="game-panel">
@@ -685,10 +656,8 @@
               </div>
               <p class="game-hint" id="gameHint">Klik på en brik, og vælg derefter et af de markerede felter.</p>
               <p class="game-hint">Rokade: når vejen er fri, vælg kongen og flyt den to felter mod tårnet.</p>
-              <p class="annotation-help">Tegn en pil: højreklik og træk (eller Shift + træk). På mobil: hold på et felt, og træk. Tryk på “Ryd pile” for at fjerne dem.</p>
               <p class="game-celebration hidden" id="gameCelebration" aria-live="polite"></p>
               <div class="game-actions">
-                <button class="game-control" type="button" id="clearAnnotations">Ryd pile</button>
                 <button class="game-control" type="button" id="undoMove">Fortryd</button>
                 <button class="game-control" type="button" id="newGame">Nyt parti</button>
               </div>
@@ -829,6 +798,6 @@
       });
     });
   </script>
-  <script src="chess-game.js?v=board-arrows"></script>
+  <script src="chess-game.js?v=remove-board-arrows"></script>
 </body>
 </html>

@@ -404,7 +404,6 @@
   const colorPanel = document.getElementById('colorPanel');
   const undoButton = document.getElementById('undoMove');
   const promotionDialog = document.getElementById('promotionDialog');
-  const annotationLayer = document.getElementById('annotationLayer');
   let pendingPromotionMoves = [];
   let state = initialState();
   let mode = 'local';
@@ -417,10 +416,6 @@
   let celebrationTimeout = null;
   let celebrationOverlayTimeout = null;
   let activeCelebrationLayer = null;
-  let annotations = [];
-  let activeAnnotation = null;
-  let touchAnnotationTimer = null;
-  let suppressBoardClick = false;
 
   function repetitions() {
     const key = positionKey(state);
@@ -512,121 +507,6 @@
       square.addEventListener('click', onSquareClick);
       boardElement.appendChild(square);
     }
-    renderAnnotations();
-  }
-
-  function displayCoordinates(index) {
-    const flipped = mode === 'computer' && playerColor === 'b';
-    const row = Math.floor(index / 8);
-    const col = index % 8;
-    return flipped ? { row: 7 - row, col: 7 - col } : { row, col };
-  }
-
-  function renderAnnotations(preview = null) {
-    const bounds = annotationLayer.getBoundingClientRect();
-    if (!bounds.width || !bounds.height) return;
-    annotationLayer.setAttribute('viewBox', `0 0 ${bounds.width} ${bounds.height}`);
-    annotationLayer.replaceChildren();
-
-    const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
-    const marker = document.createElementNS('http://www.w3.org/2000/svg', 'marker');
-    marker.setAttribute('id', 'annotationArrowHead');
-    marker.setAttribute('viewBox', '0 0 10 10');
-    marker.setAttribute('refX', '8');
-    marker.setAttribute('refY', '5');
-    marker.setAttribute('markerWidth', '8');
-    marker.setAttribute('markerHeight', '8');
-    marker.setAttribute('orient', 'auto-start-reverse');
-    const tip = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    tip.setAttribute('d', 'M 0 0 L 10 5 L 0 10 z');
-    tip.setAttribute('class', 'annotation-arrowhead');
-    marker.appendChild(tip);
-    defs.appendChild(marker);
-    annotationLayer.appendChild(defs);
-
-    const center = index => {
-      const coordinates = displayCoordinates(index);
-      return {
-        x: (coordinates.col + .5) * bounds.width / 8,
-        y: (coordinates.row + .5) * bounds.height / 8,
-        size: Math.min(bounds.width, bounds.height) / 8
-      };
-    };
-
-    const draw = (annotation, isPreview = false) => {
-      const start = center(annotation.from);
-      if (annotation.circle || annotation.from === annotation.to) {
-        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        circle.setAttribute('cx', String(start.x));
-        circle.setAttribute('cy', String(start.y));
-        circle.setAttribute('r', String(start.size * .43));
-        circle.setAttribute('class', `board-circle${isPreview ? ' preview' : ''}`);
-        annotationLayer.appendChild(circle);
-        return;
-      }
-      const end = center(annotation.to);
-      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      line.setAttribute('x1', String(start.x));
-      line.setAttribute('y1', String(start.y));
-      line.setAttribute('x2', String(end.x));
-      line.setAttribute('y2', String(end.y));
-      line.setAttribute('marker-end', 'url(#annotationArrowHead)');
-      line.setAttribute('class', `board-annotation${isPreview ? ' preview' : ''}`);
-      annotationLayer.appendChild(line);
-    };
-
-    annotations.forEach(annotation => draw(annotation));
-    if (preview) draw(preview, true);
-  }
-
-  function squareAtPoint(x, y) {
-    const target = document.elementFromPoint(x, y);
-    const square = target && target.closest('.game-square');
-    return square ? Number(square.dataset.square) : null;
-  }
-
-  function beginAnnotation(event, square) {
-    activeAnnotation = {
-      pointerId: event.pointerId,
-      from: square,
-      to: square,
-      suppressClick: event.pointerType === 'touch' || event.button === 0
-    };
-    renderAnnotations(activeAnnotation);
-  }
-
-  function updateAnnotation(event) {
-    if (!activeAnnotation || activeAnnotation.pointerId !== event.pointerId) return;
-    const square = squareAtPoint(event.clientX, event.clientY);
-    if (square !== null) {
-      activeAnnotation.to = square;
-      renderAnnotations(activeAnnotation);
-    }
-  }
-
-  function finishAnnotation(event) {
-    window.clearTimeout(touchAnnotationTimer);
-    touchAnnotationTimer = null;
-    if (!activeAnnotation || activeAnnotation.pointerId !== event.pointerId) return;
-    updateAnnotation(event);
-    const completed = activeAnnotation;
-    activeAnnotation = null;
-    if (completed.to !== null) {
-      const existing = annotations.findIndex(annotation =>
-        annotation.from === completed.from && annotation.to === completed.to);
-      if (existing >= 0) annotations.splice(existing, 1);
-      else annotations.push({ from: completed.from, to: completed.to });
-    }
-    if (completed.suppressClick) {
-      suppressBoardClick = true;
-      window.setTimeout(() => { suppressBoardClick = false; }, 500);
-    }
-    renderAnnotations();
-  }
-
-  function clearAnnotations() {
-    annotations = [];
-    renderAnnotations();
   }
 
   function openPromotionChoice(moves) {
@@ -743,7 +623,6 @@
 
   function onSquareClick(event) {
     if (thinking || gameStatus(state, repetitions()).over || (mode === 'computer' && state.turn !== playerColor)) return;
-    clearAnnotations();
     const index = Number(event.currentTarget.dataset.square);
     const destinationMoves = selectedMoves.filter(move => move.to === index);
     if (destinationMoves.length) {
@@ -781,7 +660,6 @@
   function startNewGame() {
     if (promotionDialog.open) promotionDialog.close();
     pendingPromotionMoves = [];
-    clearAnnotations();
     window.clearTimeout(celebrationTimeout);
     window.clearTimeout(celebrationOverlayTimeout);
     if (activeCelebrationLayer) activeCelebrationLayer.remove();
@@ -832,45 +710,6 @@
   });
 
   document.getElementById('newGame').addEventListener('click', startNewGame);
-  document.getElementById('clearAnnotations').addEventListener('click', clearAnnotations);
-  boardElement.addEventListener('contextmenu', event => event.preventDefault());
-  boardElement.addEventListener('click', event => {
-    if (suppressBoardClick) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    }
-  }, true);
-  boardElement.addEventListener('pointerdown', event => {
-    const square = event.target.closest('.game-square');
-    if (!square) return;
-    if (event.pointerType === 'touch') {
-      window.clearTimeout(touchAnnotationTimer);
-      touchAnnotationTimer = window.setTimeout(() => {
-        beginAnnotation(event, Number(square.dataset.square));
-      }, 320);
-      return;
-    }
-    const rightDrag = event.button === 2;
-    const shiftedDrag = event.button === 0 && event.shiftKey;
-    if (!rightDrag && !shiftedDrag) return;
-    event.preventDefault();
-    beginAnnotation(event, Number(square.dataset.square));
-  });
-  window.addEventListener('pointermove', event => {
-    if (!activeAnnotation || activeAnnotation.pointerId !== event.pointerId) return;
-    event.preventDefault();
-    updateAnnotation(event);
-  }, { passive: false });
-  window.addEventListener('pointerup', finishAnnotation);
-  window.addEventListener('pointercancel', event => {
-    window.clearTimeout(touchAnnotationTimer);
-    touchAnnotationTimer = null;
-    if (activeAnnotation && activeAnnotation.pointerId === event.pointerId) {
-      activeAnnotation = null;
-      renderAnnotations();
-    }
-  });
-  window.addEventListener('resize', () => renderAnnotations());
   document.querySelectorAll('[data-promotion-choice]').forEach(button => {
     button.addEventListener('click', () => {
       const move = pendingPromotionMoves.find(candidate => candidate.promotion === button.dataset.promotionChoice);
