@@ -314,7 +314,7 @@
 
   function positionKey(state) {
     const ep = state.ep >= 0 && legalMoves(state).some(move => move.enPassant) ? state.ep : -1;
-    return state.board.join('') + state.turn + state.castling + ep;
+    return state.board.map(piece => piece || '.').join('') + state.turn + state.castling + ep;
   }
 
   function evaluate(state) {
