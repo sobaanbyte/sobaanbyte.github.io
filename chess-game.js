@@ -2,11 +2,34 @@
   'use strict';
 
   const FILES = 'abcdefgh';
-  const PIECES = {
-    K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙',
-    k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟'
-  };
   const PIECE_NAMES = { k: 'konge', q: 'dronning', r: 'tårn', b: 'løber', n: 'springer', p: 'bonde' };
+  const PIECE_SHAPES = {
+    p: {
+      body: 'M32 8a8 8 0 1 0 0 16a8 8 0 0 0 0-16ZM21 29c-5 5-7 12-7 18 0 3-2 5-5 7h46c-3-2-5-4-5-7 0-6-2-13-7-18-3 3-6 4-11 4s-8-1-11-4Z',
+      detail: ['M20 48c7 3 17 3 24 0', 'M24 30c2 2 5 3 8 3s6-1 8-3']
+    },
+    r: {
+      body: 'M15 10h10v8h5v-8h5v8h5v-8h9v16l-5 4v16l7 8H13l7-8V30l-5-4Z',
+      detail: ['M20 26h24', 'M22 31h20', 'M20 48h24', 'M32 34v9']
+    },
+    n: {
+      body: 'M15 53c4-8 4-13 3-18-1-6 2-11 8-14l-3-9c8-2 14 2 18 9 6-1 10 2 11 8l-2 11c2 4 4 8 6 13Z',
+      detail: ['M31 16c2 4 2 7 1 10', 'M26 33c5-2 10-2 15 0', 'M42 37l-4 6']
+    },
+    b: {
+      body: 'M32 8c-8 5-12 12-11 19 1 5 5 9 10 11l-9 9c-4 3-7 5-11 6h42c-4-1-7-3-11-6l-9-9c5-2 9-6 10-11 1-7-3-14-11-19Z',
+      detail: ['M39 15 25 31', 'M24 47c5 2 11 2 16 0', 'M32 39v5']
+    },
+    q: {
+      body: 'M10 16l12 8 4-14 6 12 7-13 4 15 11-8-4 20c-1 5-4 9-8 12l6 8H16l6-8c-4-3-7-7-8-12Z',
+      detail: ['M22 42c6 3 14 3 20 0', 'M25 49h14', 'M32 28v8']
+    },
+    k: {
+      body: 'M28 7h8v8h8v7h-8v5c7 3 11 9 11 17 0 3 2 6 6 9H11c4-3 6-6 6-9 0-8 4-14 11-17v-5h-8v-7h8Z',
+      detail: ['M20 43c7 3 17 3 24 0', 'M32 30v10', 'M27 48h10']
+    }
+  };
+  const PIECE_ACCENT = { w: '#f8fdff', b: '#a7adb0' };
   const VALUES = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
   const KNIGHT_STEPS = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
   const KING_STEPS = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
@@ -54,6 +77,29 @@
 
   function colorOf(piece) {
     return piece === piece.toUpperCase() ? 'w' : 'b';
+  }
+
+  function createPieceIcon(piece) {
+    const side = colorOf(piece);
+    const shape = PIECE_SHAPES[piece.toLowerCase()];
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 64 64');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.classList.add('chess-icon', side === 'w' ? 'white' : 'black');
+
+    const silhouette = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    silhouette.setAttribute('d', shape.body);
+    silhouette.classList.add('piece-silhouette');
+    svg.appendChild(silhouette);
+
+    for (const detailPath of shape.detail) {
+      const detail = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      detail.setAttribute('d', detailPath);
+      detail.classList.add('piece-detail');
+      detail.setAttribute('stroke', PIECE_ACCENT[side]);
+      svg.appendChild(detail);
+    }
+    return svg;
   }
 
   function inside(row, col) {
@@ -453,7 +499,7 @@
       if (piece) {
         const pieceElement = document.createElement('span');
         pieceElement.className = `game-piece ${colorOf(piece) === 'w' ? 'white' : 'black'}`;
-        pieceElement.textContent = PIECES[piece];
+        pieceElement.appendChild(createPieceIcon(piece));
         square.appendChild(pieceElement);
       }
       square.addEventListener('click', onSquareClick);
