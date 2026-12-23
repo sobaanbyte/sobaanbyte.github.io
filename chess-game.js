@@ -403,6 +403,8 @@
   const moveListElement = document.getElementById('moveList');
   const colorPanel = document.getElementById('colorPanel');
   const undoButton = document.getElementById('undoMove');
+  const promotionDialog = document.getElementById('promotionDialog');
+  let pendingPromotionMoves = [];
   let state = initialState();
   let mode = 'local';
   let playerColor = 'w';
@@ -505,6 +507,18 @@
       square.addEventListener('click', onSquareClick);
       boardElement.appendChild(square);
     }
+  }
+
+  function openPromotionChoice(moves) {
+    pendingPromotionMoves = moves;
+    const side = state.turn;
+    document.querySelectorAll('[data-promotion-choice]').forEach(button => {
+      const type = button.dataset.promotionChoice;
+      const icon = button.querySelector('.promotion-icon');
+      icon.innerHTML = '';
+      icon.appendChild(createPieceIcon(side === 'w' ? type.toUpperCase() : type));
+    });
+    promotionDialog.showModal();
   }
 
   function recordMove(move) {
@@ -610,10 +624,13 @@
   function onSquareClick(event) {
     if (thinking || gameStatus(state, repetitions()).over || (mode === 'computer' && state.turn !== playerColor)) return;
     const index = Number(event.currentTarget.dataset.square);
-    const chosenMove = selectedMoves.find(move => move.to === index);
-    if (chosenMove) {
-      const move = selectedMoves.find(candidate => candidate.to === index && candidate.promotion === 'q') || chosenMove;
-      playMove(move);
+    const destinationMoves = selectedMoves.filter(move => move.to === index);
+    if (destinationMoves.length) {
+      if (destinationMoves.some(move => move.promotion)) {
+        openPromotionChoice(destinationMoves);
+        return;
+      }
+      playMove(destinationMoves[0]);
       return;
     }
     const piece = state.board[index];
@@ -641,6 +658,8 @@
   }
 
   function startNewGame() {
+    if (promotionDialog.open) promotionDialog.close();
+    pendingPromotionMoves = [];
     window.clearTimeout(celebrationTimeout);
     window.clearTimeout(celebrationOverlayTimeout);
     if (activeCelebrationLayer) activeCelebrationLayer.remove();
@@ -691,6 +710,21 @@
   });
 
   document.getElementById('newGame').addEventListener('click', startNewGame);
+  document.querySelectorAll('[data-promotion-choice]').forEach(button => {
+    button.addEventListener('click', () => {
+      const move = pendingPromotionMoves.find(candidate => candidate.promotion === button.dataset.promotionChoice);
+      if (!move) return;
+      pendingPromotionMoves = [];
+      promotionDialog.close();
+      playMove(move);
+    });
+  });
+  promotionDialog.addEventListener('cancel', () => {
+    pendingPromotionMoves = [];
+    selected = null;
+    selectedMoves = [];
+    renderBoard();
+  });
   undoButton.addEventListener('click', () => {
     if (thinking || !history.length) return;
     do {

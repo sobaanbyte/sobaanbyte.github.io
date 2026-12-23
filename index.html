@@ -262,6 +262,35 @@
     .game-control.active { border-color: var(--green); background: var(--green); color: white; }
     .game-control:hover { border-color: var(--green); }
     .game-control:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+    .promotion-dialog {
+      width: min(440px, calc(100% - 32px));
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 22px 70px rgba(0,0,0,.25);
+    }
+    .promotion-dialog::backdrop { background: rgba(20,30,26,.62); backdrop-filter: blur(3px); }
+    .promotion-dialog h2 { margin: 0 0 7px; font: 700 27px "Playfair Display", serif; }
+    .promotion-dialog p { margin: 0 0 20px; color: #747a76; line-height: 1.5; }
+    .promotion-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .promotion-choice {
+      min-width: 0;
+      display: grid;
+      justify-items: center;
+      gap: 7px;
+      padding: 12px 6px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: white;
+      color: var(--ink);
+      font: 600 12px "DM Sans", sans-serif;
+      cursor: pointer;
+    }
+    .promotion-choice:hover, .promotion-choice:focus-visible { border-color: var(--green); background: #f0f5ed; outline: 2px solid var(--green); outline-offset: 1px; }
+    .promotion-icon { width: 56px; height: 56px; display: grid; place-items: center; }
+    .promotion-icon .chess-icon { width: 100%; height: 100%; }
     .game-status {
       min-height: 50px;
       display: flex;
@@ -703,6 +732,16 @@
   </main>
 
   <p class="visually-hidden" id="celebrationAnnouncement" aria-live="polite"></p>
+  <dialog class="promotion-dialog" id="promotionDialog" aria-labelledby="promotionTitle">
+    <h2 id="promotionTitle">Vælg din nye brik</h2>
+    <p>Bonden bliver til den brik, du vælger.</p>
+    <div class="promotion-options">
+      <button class="promotion-choice" type="button" data-promotion-choice="q"><span class="promotion-icon"></span><span>Dronning</span></button>
+      <button class="promotion-choice" type="button" data-promotion-choice="r"><span class="promotion-icon"></span><span>Tårn</span></button>
+      <button class="promotion-choice" type="button" data-promotion-choice="b"><span class="promotion-icon"></span><span>Løber</span></button>
+      <button class="promotion-choice" type="button" data-promotion-choice="n"><span class="promotion-icon"></span><span>Springer</span></button>
+    </div>
+  </dialog>
   <footer><div class="shell"><span>© 2026 Skakspillet</span><span>Spil. Lær. Nyt.</span></div></footer>
 
   <script>
@@ -759,6 +798,6 @@
       });
     });
   </script>
-  <script src="chess-game.js?v=position-key-fix"></script>
+  <script src="chess-game.js?v=promotion-choice"></script>
 </body>
 </html>
