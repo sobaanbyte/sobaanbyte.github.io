@@ -199,6 +199,9 @@
     .game-board {
       display: grid;
       grid-template-columns: repeat(8, minmax(0, 1fr));
+      grid-template-rows: repeat(8, minmax(0, 1fr));
+      gap: 0;
+      width: 100%;
       aspect-ratio: 1;
       overflow: hidden;
       border-radius: 4px;
@@ -227,14 +230,17 @@
     .board-circle { fill: rgba(36, 115, 70, .12); stroke: rgba(36, 115, 70, .82); stroke-width: 6; }
     .board-circle.preview { stroke-dasharray: 8 6; opacity: .72; }
     .annotation-help { margin: 0; color: #747a76; font-size: 12px; line-height: 1.5; }
-    }
     .game-square {
       position: relative;
       display: grid;
       place-items: center;
-      aspect-ratio: 1;
+      min-width: 0;
+      min-height: 0;
       padding: 0;
       border: 0;
+      border-radius: 0;
+      outline: 0;
+      appearance: none;
       color: var(--ink);
       font: clamp(30px, 6vw, 66px)/1 Georgia, serif;
       cursor: pointer;
