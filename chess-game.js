@@ -832,7 +832,6 @@
   });
 
   document.getElementById('newGame').addEventListener('click', startNewGame);
-  document.getElementById('clearAnnotations').addEventListener('click', clearAnnotations);
   boardElement.addEventListener('contextmenu', event => event.preventDefault());
   boardElement.addEventListener('click', event => {
     if (suppressBoardClick) {
